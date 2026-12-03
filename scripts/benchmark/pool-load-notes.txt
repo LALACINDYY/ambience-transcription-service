@@ -1,0 +1,87 @@
+10k DAU connection-pool load experiment
+
+Reproduce from the project root after building and starting local PostgreSQL:
+  bash scripts/benchmark/run.sh pool
+
+Implementation: PoolLoadBenchmark.java
+Raw output: pool-load-results.log
+
+Workload assumptions:
+- 10,000 clinicians, 8-hour shifts fully occupied by recorded visits.
+- 90% of visits last 30 minutes; 10% last 120 minutes.
+- Mean visit duration: 39 minutes; mean five-minute chunks per visit: 7.8.
+- Average job arrival rate: 10000 * (480/39) / 28800 = 4.2735 per second.
+- Peak multiplier: 3; peak arrival rate: 12.8205 jobs / 100 base chunks per second.
+- Each simulated ASR attempt waits uniformly 5–10 seconds, with independent 5%
+  transient HTTP-500-equivalent failures. Actual Dispatcher retry logic applies.
+- Expected peak ASR attempts: 100 * (1 + .05 + .05*.05) = 105.25 per second.
+- Successful response text is 4,200 ASCII bytes per five-minute chunk.
+- Clients poll each unfinished job every two seconds, using the actual DAO reads.
+- API creates real jobs/chunks through the actual DAO; arrivals are scheduled
+  independently of completion. Worker uses its real single-threaded polling loop,
+  shared-slot admission, recovery sweep, virtual-thread executor and outcome writes.
+- API and Worker use separate pools, each capped at the tested size.
+
+Experiments:
+1. 8 connections per pool, actual current limit of 100 simulated ASR slots,
+   average traffic, 45 seconds including 15 seconds warmup.
+2. 8 connections per pool, 1,000 simulated slots, peak traffic, 120 seconds
+   including 30 seconds warmup, followed by up to 60 seconds to drain.
+3. Same as (2), but 16 connections per pool.
+
+Safety and interpretation:
+Each experiment uses a separate random bench_pool_* schema and drops it afterward.
+All ASR calls are in-process simulations; no HTTP requests go to any provider.
+The 1,000-slot limit exists only in each temporary benchmark schema. The running
+application's configuration, public tables and real shared quota remain unchanged.
+The first deliberately overloaded experiment stops without draining its backlog.
+
+Environment: local Apple M3, 8 logical CPUs, 16 GiB RAM, PostgreSQL 16.9, Java 21.
+This measures database/pool behavior, not HTTP ingress, real ASR networking or audio
+transfer. API and Worker pools share one benchmark JVM. There is no 30-day history,
+search traffic, DB network latency, database outage or hours-long soak in this run.
+Polling is included; web-server request serialization and authentication are not.
+Audio is represented by URI, as in the current Worker implementation.
+
+Metrics:
+Hikari acquisition duration includes borrowing/creation/waiting for a connection.
+On this platform Hikari measurements are quantized; a reported zero does not imply
+literally zero cost. Compare timeout counts, pending observations and workload progress.
+Pool active/pending counts are sampled every 100 ms; brief spikes can be missed.
+Latency and attempt-rate statistics exclude warmup. Snapshot SQL counts durable chunks.
+Submission timing excludes HTTP/network overhead and measures the actual DAO create.
+Random failures vary with concurrent ordering despite a fixed random seed.
+
+Observed results (2026-11-30):
+Current 100-slot quota, average arrival rate, pool 8:
+- Measured 30.18 seconds after warmup. 13.85 attempt starts/sec, 12.89 successes/sec.
+- Queued chunks grew from 281 to 900 over that measurement interval.
+- No sampled pool waiters and no connection acquisition timeouts.
+
+Peak traffic, simulated quota 1,000:
+Metric                                      Pool 8       Pool 16
+Measured seconds                             90.47         90.76
+Attempt starts/sec                          104.90        104.75
+Successful chunks/sec                       100.10        100.10
+Worker connection acquisition timeouts            0             0
+API connection acquisition timeouts               0             0
+Worker pending samples                       0/903         0/906
+Worker sampled max active connections              4            13
+DAO submission P95, ms                        4.831         6.722
+DAO submission P99, ms                        8.423        38.045
+Queued chunks, warmup / end                    6 / 9         4 / 8
+Remaining queued / processing after drain     0 / 0         0 / 0
+Terminal successful chunks                   12040         12065
+Terminal failed chunks                           2             1
+
+Terminal failures are expected from deliberately injected 5% independent failures
+and the real three-attempt limit; they are not pool timeouts. No API operation
+exceptions were recorded. The 100-slot baseline intentionally left queued work
+before its temporary schema was deleted.
+
+Conclusion: 8 connections per pool sustained this local 10k-DAU peak workload.
+Increasing to 16 was unnecessary for the offered load and showed no throughput
+benefit. These are single sequential runs, not enough to conclude 16 is generally
+slower; host scheduling and simultaneous completions affect tail measurements.
+The production 100-slot ASR quota cannot sustain even the modeled average load.
+No live application connection limits or ASR quotas were changed by this experiment.

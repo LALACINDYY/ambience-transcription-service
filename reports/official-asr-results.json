@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "official_commit": "33528876365e6cdd0119f6de5381dfc699191d57",
+  "happy_seconds": 8.1509395,
+  "attempts": [
+    1,
+    1
+  ],
+  "ordered_plain_transcript": true,
+  "missing_404": true,
+  "permanent_500_exhausted": true
+}

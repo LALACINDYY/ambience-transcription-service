@@ -1,0 +1,437 @@
+newman
+
+Ambience · Local API Tests
+
+❏ 00 Health Checks
+↳ API health
+  GET http://127.0.0.1:8080/actuator/health [200 OK, 207B, 23ms]
+  ✓  HTTP 200
+  ✓  API UP
+
+↳ Worker health
+  GET http://127.0.0.1:8081/actuator/health [200 OK, 207B, 51ms]
+  ✓  HTTP 200
+  ✓  Worker UP
+
+↳ Worker capacity
+  GET http://127.0.0.1:8081/internal/capacity [200 OK, 329B, 52ms]
+  ✓  HTTP 200
+  ✓  Fleet occupancy stays within 100
+  ✓  Local quota is valid
+
+❏ 01 Submit and Aggregate
+↳ Submit · success
+  POST http://127.0.0.1:8080/transcribe [202 Accepted, 212B, 4ms]
+  ✓  HTTP 202
+  ✓  Numeric job ID returned
+  ✓  Polling location returned
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 933B, 2ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 7ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 8ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 4ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 10ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 2ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 12ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 7ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1kB, 5ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d
+
+↳ Poll until terminal · success
+  GET http://127.0.0.1:8080/transcript/447 [200 OK, 1.22kB, 7ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Expected terminal status
+  ✓  Attempt budget and outcome
+  ✓  Completion timestamp present
+  ✓  Ordered chunk positions
+  ✓  Audio-path status map
+  ✓  Ordered successful transcript
+
+❏ 02 History and Filters
+↳ History · current successful user
+  GET http://127.0.0.1:8080/transcript/search?userId=alex&limit=50&offset=0 [200 OK, 21.52kB, 24ms]
+  ✓  HTTP 200
+  ✓  Submitted job is searchable
+  ✓  User filter respected
+
+↳ History · completed filter
+  GET http://127.0.0.1:8080/transcript/search?userId=alex&jobStatus=completed&limit=50&offset=0 [200 OK, 21.52kB, 6ms]
+  ✓  HTTP 200
+  ✓  Completed job found
+  ✓  Status filter respected
+
+↳ History · all users paginated
+  GET http://127.0.0.1:8080/transcript/search?limit=5&offset=0 [200 OK, 17.23kB, 4ms]
+  ✓  HTTP 200
+  ✓  At most five results
+
+❏ 03 Missing Audio (404)
+↳ Submit · missing
+  POST http://127.0.0.1:8080/transcribe [202 Accepted, 212B, 3ms]
+  ✓  HTTP 202
+  ✓  Numeric job ID returned
+  ✓  Polling location returned
+
+↳ Poll until terminal · missing
+  GET http://127.0.0.1:8080/transcript/448 [200 OK, 970B, 3ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to b2f802a2-42bd-44ce-87f6-4de51674410e
+
+↳ Poll until terminal · missing
+  GET http://127.0.0.1:8080/transcript/448 [200 OK, 1.17kB, 7ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Expected terminal status
+  ✓  Attempt budget and outcome
+  ✓  Completion timestamp present
+  ✓  Ordered chunk positions
+  ✓  Audio-path status map
+  ✓  Ordered successful transcript
+
+❏ 04 Retry and Recover (500)
+↳ Submit · retry
+  POST http://127.0.0.1:8080/transcribe [202 Accepted, 212B, 4ms]
+  ✓  HTTP 202
+  ✓  Numeric job ID returned
+  ✓  Polling location returned
+
+↳ Poll until terminal · retry
+  GET http://127.0.0.1:8080/transcript/449 [200 OK, 655B, 2ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to cd35e024-40bc-40c8-9c5e-1906acc2f06f
+
+↳ Poll until terminal · retry
+  GET http://127.0.0.1:8080/transcript/449 [200 OK, 701B, 7ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to cd35e024-40bc-40c8-9c5e-1906acc2f06f
+
+↳ Poll until terminal · retry
+  GET http://127.0.0.1:8080/transcript/449 [200 OK, 701B, 6ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to cd35e024-40bc-40c8-9c5e-1906acc2f06f
+
+↳ Poll until terminal · retry
+  GET http://127.0.0.1:8080/transcript/449 [200 OK, 823B, 7ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Expected terminal status
+  ✓  Attempt budget and outcome
+  ✓  Completion timestamp present
+  ✓  Ordered chunk positions
+  ✓  Audio-path status map
+  ✓  Ordered successful transcript
+
+❏ 05 Retry Exhaustion (500)
+↳ Submit · failure
+  POST http://127.0.0.1:8080/transcribe [202 Accepted, 212B, 4ms]
+  ✓  HTTP 202
+  ✓  Numeric job ID returned
+  ✓  Polling location returned
+
+↳ Poll until terminal · failure
+  GET http://127.0.0.1:8080/transcript/450 [200 OK, 653B, 2ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 3eb6da4d-2ada-41c2-97da-8620c75de2d2
+
+↳ Poll until terminal · failure
+  GET http://127.0.0.1:8080/transcript/450 [200 OK, 699B, 8ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 3eb6da4d-2ada-41c2-97da-8620c75de2d2
+
+↳ Poll until terminal · failure
+  GET http://127.0.0.1:8080/transcript/450 [200 OK, 699B, 8ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 3eb6da4d-2ada-41c2-97da-8620c75de2d2
+
+↳ Poll until terminal · failure
+  GET http://127.0.0.1:8080/transcript/450 [200 OK, 699B, 6ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 3eb6da4d-2ada-41c2-97da-8620c75de2d2
+
+↳ Poll until terminal · failure
+  GET http://127.0.0.1:8080/transcript/450 [200 OK, 714B, 6ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Expected terminal status
+  ✓  Attempt budget and outcome
+  ✓  Completion timestamp present
+  ✓  Ordered chunk positions
+  ✓  Audio-path status map
+  ✓  Ordered successful transcript
+
+❏ 06 Throttling Recovery (429)
+↳ Submit · throttle
+  POST http://127.0.0.1:8080/transcribe [202 Accepted, 212B, 4ms]
+  ✓  HTTP 202
+  ✓  Numeric job ID returned
+  ✓  Polling location returned
+
+↳ Poll until terminal · throttle
+  GET http://127.0.0.1:8080/transcript/451 [200 OK, 658B, 1ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 5e71b113-87f5-4f50-a8f7-ea3f438c1fc8
+
+↳ Poll until terminal · throttle
+  GET http://127.0.0.1:8080/transcript/451 [200 OK, 704B, 5ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 5e71b113-87f5-4f50-a8f7-ea3f438c1fc8
+
+↳ Poll until terminal · throttle
+  GET http://127.0.0.1:8080/transcript/451 [200 OK, 704B, 5ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 5e71b113-87f5-4f50-a8f7-ea3f438c1fc8
+
+↳ Poll until terminal · throttle
+  GET http://127.0.0.1:8080/transcript/451 [200 OK, 704B, 3ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 5e71b113-87f5-4f50-a8f7-ea3f438c1fc8
+
+↳ Poll until terminal · throttle
+  GET http://127.0.0.1:8080/transcript/451 [200 OK, 828B, 6ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Expected terminal status
+  ✓  Attempt budget and outcome
+  ✓  Completion timestamp present
+  ✓  Ordered chunk positions
+  ✓  Audio-path status map
+  ✓  Ordered successful transcript
+
+❏ 07 Connection Failure Recovery
+↳ Submit · disconnect
+  POST http://127.0.0.1:8080/transcribe [202 Accepted, 212B, 4ms]
+  ✓  HTTP 202
+  ✓  Numeric job ID returned
+  ✓  Polling location returned
+
+↳ Poll until terminal · disconnect
+  GET http://127.0.0.1:8080/transcript/452 [200 OK, 665B, 2ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 0e6602b9-9001-453a-971d-a4dec06a86ed
+
+↳ Poll until terminal · disconnect
+  GET http://127.0.0.1:8080/transcript/452 [200 OK, 725B, 5ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 0e6602b9-9001-453a-971d-a4dec06a86ed
+
+↳ Poll until terminal · disconnect
+  GET http://127.0.0.1:8080/transcript/452 [200 OK, 725B, 11ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 0e6602b9-9001-453a-971d-a4dec06a86ed
+
+↳ Poll until terminal · disconnect
+  GET http://127.0.0.1:8080/transcript/452 [200 OK, 725B, 7ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Completes within 60 polls
+
+Attempting to set next request to 0e6602b9-9001-453a-971d-a4dec06a86ed
+
+↳ Poll until terminal · disconnect
+  GET http://127.0.0.1:8080/transcript/452 [200 OK, 740B, 8ms]
+  ✓  HTTP 200
+  ✓  Correct job
+  ✓  Known lifecycle status
+  ✓  Expected terminal status
+  ✓  Attempt budget and outcome
+  ✓  Completion timestamp present
+  ✓  Ordered chunk positions
+  ✓  Audio-path status map
+  ✓  Ordered successful transcript
+
+❏ 08 Request Validation
+↳ Blank user
+  POST http://127.0.0.1:8080/transcribe [400 Bad Request, 245B, 29ms]
+  ✓  HTTP 400
+
+↳ Empty chunks
+  POST http://127.0.0.1:8080/transcribe [400 Bad Request, 245B, 3ms]
+  ✓  HTTP 400
+
+↳ Blank chunk
+  POST http://127.0.0.1:8080/transcribe [400 Bad Request, 245B, 3ms]
+  ✓  HTTP 400
+
+↳ Missing chunks
+  POST http://127.0.0.1:8080/transcribe [400 Bad Request, 245B, 7ms]
+  ✓  HTTP 400
+
+↳ Unknown job · 404
+  GET http://127.0.0.1:8080/transcript/9223372036854775807 [404 Not Found, 290B, 2ms]
+  ✓  HTTP 404
+
+↳ Invalid job ID · 400
+  GET http://127.0.0.1:8080/transcript/not-a-number [400 Bad Request, 258B, 11ms]
+  ✓  HTTP 400
+
+↳ Invalid status filter · 400
+  GET http://127.0.0.1:8080/transcript/search?jobStatus=invalid [400 Bad Request, 252B, 3ms]
+  ✓  HTTP 400
+
+↳ Invalid page size · 400
+  GET http://127.0.0.1:8080/transcript/search?limit=201 [400 Bad Request, 252B, 1ms]
+  ✓  HTTP 400
+
+❏ 09 Mock ASR Diagnostics
+↳ Mock provider stats
+  GET http://127.0.0.1:8090/stats [200 OK, 169.48kB, 2ms]
+  ✓  HTTP 200
+  ✓  Provider concurrency <=100
+  ✓  Request attempt map available
+
+┌─────────────────────────┬──────────────────┬─────────────────┐
+│                         │         executed │          failed │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              iterations │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│                requests │               52 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│            test-scripts │               52 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│      prerequest-scripts │                6 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              assertions │              198 │               0 │
+├─────────────────────────┴──────────────────┴─────────────────┤
+│ total run duration: 26.2s                                    │
+├──────────────────────────────────────────────────────────────┤
+│ total data received: 250.97kB (approx)                       │
+├──────────────────────────────────────────────────────────────┤
+│ average response time: 8ms [min: 1ms, max: 52ms, s.d.: 10ms] │
+└──────────────────────────────────────────────────────────────┘

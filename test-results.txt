@@ -1,0 +1,52 @@
+Latest verification: 2026-12-01 (America/Los_Angeles)
+Implementation: periodic slot expiry; no Worker registry or PID checks.
+Assumption: remote work ends within the configured reservation lifetime (30s default), including dispatch/network delay.
+Command: ./scripts/test.sh all
+Result: PASS
+
+local.ambience.TranscriptionControllerTest: 21 passed, 0 failed/errors/skipped
+local.ambience.ApplicationSettingsTest: 14 passed, 0 failed/errors/skipped
+local.ambience.TranscriptionDaoTest: 13 passed, 0 failed/errors/skipped
+local.ambience.AsrClientTest: 12 passed, 0 failed/errors/skipped
+local.ambience.DispatcherTest: 15 passed, 0 failed/errors/skipped
+local.ambience.WorkerIntegrationTest: 1 passed, 0 failed/errors/skipped
+
+Java total: 76 passed.
+
+http-results.json
+{
+  "validation": "passed",
+  "ordered_parallel_seconds": 10.61,
+  "retry": "passed",
+  "terminal404": "passed",
+  "exhausted500": "passed",
+  "throttle429": "passed",
+  "disconnect": "passed",
+  "history_filters": "passed",
+  "pagination_boundaries": "passed",
+  "no_hidden_http_retries": "passed",
+  "provider_peak_concurrency": 100,
+  "burst_chunks": 120,
+  "result": "PASS"
+}
+
+recovery-results.json
+{
+  "result": "PASS",
+  "workers": 2,
+  "quota_per_worker": 50,
+  "crash": "SIGKILL during active requests",
+  "retained_old_slots": "count=100",
+  "safe_mock_reclamation": "automatic slot-expiry sweep",
+  "chunks": 120,
+  "recovered_chunks": 100,
+  "provider_peak_concurrency": 100,
+  "elapsed_seconds": 46.28
+}
+
+Historical evidence (not rerun after expiry simplification):
+Official ASR: 8.15s; ordered transcript, 404 and permanent 500 passed.
+Postman/Newman: 198 assertions passed.
+1k peak HTTP load: 160 happy-path jobs all <20s; P99 about 11.2s.
+See reports/pre-expiry-test-results.txt and latency-results.json.
+Historical 10k load required 1,000 simulated slots; current global quota remains 100.

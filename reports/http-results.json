@@ -1,0 +1,15 @@
+{
+  "validation": "passed",
+  "ordered_parallel_seconds": 10.61,
+  "retry": "passed",
+  "terminal404": "passed",
+  "exhausted500": "passed",
+  "throttle429": "passed",
+  "disconnect": "passed",
+  "history_filters": "passed",
+  "pagination_boundaries": "passed",
+  "no_hidden_http_retries": "passed",
+  "provider_peak_concurrency": 100,
+  "burst_chunks": 120,
+  "result": "PASS"
+}

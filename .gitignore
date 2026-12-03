@@ -1,0 +1,26 @@
+# Local toolchains, runtime database, logs and build products
+.tools/
+.run/
+**/target/
+**/node_modules/
+__pycache__/
+*.py[cod]
+
+# OS / editor temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+
+# Machine-specific VS Code paths (keep extensions.json for collaborators)
+.vscode/settings.json
+.vscode/maven-settings.xml
+
+# Ad-hoc build logs and document-editing screenshots
+/*.log
+/lark*.jpg
+/lark*.jpeg
+/lark*.png

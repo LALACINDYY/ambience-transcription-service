@@ -1,0 +1,24 @@
+13:57:03.704 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
+13:57:03.792 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@23a5fd2
+13:57:03.792 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+13:57:03.924 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=bench_dispatch_fcef651bd80f4c20afff7f36c97df82d (PostgreSQL 16.9)
+13:57:03.941 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "bench_dispatch_fcef651bd80f4c20afff7f36c97df82d"."flyway_schema_history" does not exist yet
+13:57:03.942 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.007s)
+13:57:03.948 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "bench_dispatch_fcef651bd80f4c20afff7f36c97df82d"."flyway_schema_history" ...
+13:57:03.969 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "bench_dispatch_fcef651bd80f4c20afff7f36c97df82d": << Empty Schema >>
+13:57:03.973 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_dispatch_fcef651bd80f4c20afff7f36c97df82d" to version "1 - jobs"
+13:57:03.988 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_dispatch_fcef651bd80f4c20afff7f36c97df82d" to version "2 - configurable capacity"
+13:57:03.992 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_dispatch_fcef651bd80f4c20afff7f36c97df82d" to version "3 - job dispatch hash"
+13:57:03.999 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 3 migrations to schema "bench_dispatch_fcef651bd80f4c20afff7f36c97df82d", now at version v3 (execution time 00:00.011s)
+RESULT label=warmup threads=1 jobs=100 chunks=780 seconds=0.280 throughput=2787.00 mean_ms=0.358 p50_ms=0.301 p95_ms=0.629 p99_ms=0.950 verified=true
+RESULT label=warmup threads=4 jobs=100 chunks=780 seconds=0.192 throughput=4068.58 mean_ms=0.767 p50_ms=0.745 p95_ms=1.372 p99_ms=2.172 verified=true
+RESULT label=round-1 threads=1 jobs=500 chunks=3900 seconds=1.135 throughput=3434.63 mean_ms=0.291 p50_ms=0.269 p95_ms=0.406 p99_ms=0.532 verified=true
+RESULT label=round-1 threads=4 jobs=500 chunks=3900 seconds=0.740 throughput=5272.93 mean_ms=0.730 p50_ms=0.718 p95_ms=1.118 p99_ms=1.576 verified=true
+RESULT label=round-2 threads=4 jobs=500 chunks=3900 seconds=0.693 throughput=5623.95 mean_ms=0.634 p50_ms=0.596 p95_ms=0.922 p99_ms=1.283 verified=true
+RESULT label=round-2 threads=1 jobs=500 chunks=3900 seconds=1.148 throughput=3397.64 mean_ms=0.294 p50_ms=0.246 p95_ms=0.379 p99_ms=0.801 verified=true
+RESULT label=round-3 threads=1 jobs=500 chunks=3900 seconds=0.974 throughput=4004.72 mean_ms=0.250 p50_ms=0.241 p95_ms=0.285 p99_ms=0.322 verified=true
+RESULT label=round-3 threads=4 jobs=500 chunks=3900 seconds=0.582 throughput=6703.29 mean_ms=0.582 p50_ms=0.577 p95_ms=0.809 p99_ms=1.000 verified=true
+RESULT label=larger-queue threads=1 jobs=2000 chunks=15600 seconds=4.051 throughput=3850.54 mean_ms=0.260 p50_ms=0.253 p95_ms=0.298 p99_ms=0.328 verified=true
+RESULT label=larger-queue threads=4 jobs=2000 chunks=15600 seconds=2.814 throughput=5543.74 mean_ms=0.703 p50_ms=0.621 p95_ms=1.047 p99_ms=2.012 verified=true
+13:57:17.169 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown initiated...
+13:57:17.171 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown completed.

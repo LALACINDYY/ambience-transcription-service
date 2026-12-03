@@ -1,0 +1,96 @@
+14:28:59.580 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
+14:28:59.663 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7bc1a03d
+14:28:59.663 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+14:28:59.664 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-2 - Starting...
+14:28:59.666 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@4461c7e3
+14:28:59.666 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-2 - Start completed.
+14:28:59.802 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=bench_pool_42996e55d8694c1e8b0ec2120b799910 (PostgreSQL 16.9)
+14:28:59.818 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "bench_pool_42996e55d8694c1e8b0ec2120b799910"."flyway_schema_history" does not exist yet
+14:28:59.819 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.007s)
+14:28:59.828 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "bench_pool_42996e55d8694c1e8b0ec2120b799910"."flyway_schema_history" ...
+14:28:59.848 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "bench_pool_42996e55d8694c1e8b0ec2120b799910": << Empty Schema >>
+14:28:59.853 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_42996e55d8694c1e8b0ec2120b799910" to version "1 - jobs"
+14:28:59.868 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_42996e55d8694c1e8b0ec2120b799910" to version "2 - configurable capacity"
+14:28:59.874 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_42996e55d8694c1e8b0ec2120b799910" to version "3 - job dispatch hash"
+14:28:59.887 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 3 migrations to schema "bench_pool_42996e55d8694c1e8b0ec2120b799910", now at version v3 (execution time 00:00.012s)
+START label=current-quota-average pool=8 quota=100 jobs_per_second=4.274 duration=45 warmup=15
+PROGRESS label=current-quota-average elapsed=15 active_asr=100 submitted=65 db={total=498, queued=281, processing=100, completed=117, failed=0}
+PROGRESS label=current-quota-average elapsed=30 active_asr=100 submitted=129 db={total=990, queued=566, processing=100, completed=324, failed=0}
+PROGRESS label=current-quota-average elapsed=45 active_asr=100 submitted=194 db={total=1506, queued=900, processing=100, completed=506, failed=0}
+RESULT label=current-quota-average seconds=30.18 arrivals=194 submitted=194 errors=0 starts_per_second=13.85 success_per_second=12.89 failed_attempts=29 peak_asr=100 worker_active_max=1 worker_pending_max=0 api_pending_max=0 pending_samples=0/301 warm={total=498, queued=281, processing=100, completed=117, failed=0} end={total=1506, queued=900, processing=100, completed=506, failed=0}
+LATENCY metric=current-quota-average worker_acquire n=2123 mean_ms=0.0071 p95_ms=0.0000 p99_ms=0.0000 max_ms=2.0000
+LATENCY metric=current-quota-average api_acquire n=1597 mean_ms=0.0194 p95_ms=0.0000 p99_ms=0.0000 max_ms=16.0000
+LATENCY metric=current-quota-average submission n=129 mean_ms=3.4643 p95_ms=6.5829 p99_ms=10.0519 max_ms=13.1828
+TIMEOUTS label=current-quota-average worker=0 api=0
+14:29:56.287 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-2 - Shutdown initiated...
+14:29:56.292 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-2 - Shutdown completed.
+14:29:56.292 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown initiated...
+14:29:56.295 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown completed.
+14:29:56.296 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-3 - Starting...
+14:29:56.301 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@363f6148
+14:29:56.301 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-3 - Start completed.
+14:29:56.302 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-4 - Starting...
+14:29:56.304 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-4 - Added connection org.postgresql.jdbc.PgConnection@16423501
+14:29:56.304 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-4 - Start completed.
+14:29:56.314 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=bench_pool_731866b101ac44c7b462d4ded0d6ec74 (PostgreSQL 16.9)
+14:29:56.318 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "bench_pool_731866b101ac44c7b462d4ded0d6ec74"."flyway_schema_history" does not exist yet
+14:29:56.318 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.002s)
+14:29:56.320 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "bench_pool_731866b101ac44c7b462d4ded0d6ec74"."flyway_schema_history" ...
+14:29:56.328 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "bench_pool_731866b101ac44c7b462d4ded0d6ec74": << Empty Schema >>
+14:29:56.330 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_731866b101ac44c7b462d4ded0d6ec74" to version "1 - jobs"
+14:29:56.339 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_731866b101ac44c7b462d4ded0d6ec74" to version "2 - configurable capacity"
+14:29:56.343 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_731866b101ac44c7b462d4ded0d6ec74" to version "3 - job dispatch hash"
+14:29:56.347 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 3 migrations to schema "bench_pool_731866b101ac44c7b462d4ded0d6ec74", now at version v3 (execution time 00:00.009s)
+START label=peak-pool-8 pool=8 quota=1000 jobs_per_second=12.821 duration=120 warmup=30
+PROGRESS label=peak-pool-8 elapsed=15 active_asr=785 submitted=193 db={total=1500, queued=5, processing=785, completed=710, failed=0}
+PROGRESS label=peak-pool-8 elapsed=30 active_asr=793 submitted=386 db={total=3000, queued=6, processing=793, completed=2201, failed=0}
+PROGRESS label=peak-pool-8 elapsed=45 active_asr=782 submitted=579 db={total=4500, queued=6, processing=782, completed=3712, failed=0}
+PROGRESS label=peak-pool-8 elapsed=60 active_asr=793 submitted=773 db={total=6024, queued=14, processing=793, completed=5217, failed=0}
+PROGRESS label=peak-pool-8 elapsed=75 active_asr=766 submitted=966 db={total=7524, queued=10, processing=766, completed=6748, failed=0}
+PROGRESS label=peak-pool-8 elapsed=90 active_asr=809 submitted=1159 db={total=9024, queued=8, processing=809, completed=8207, failed=0}
+PROGRESS label=peak-pool-8 elapsed=105 active_asr=781 submitted=1352 db={total=10542, queued=12, processing=781, completed=9749, failed=0}
+PROGRESS label=peak-pool-8 elapsed=120 active_asr=775 submitted=1545 db={total=12042, queued=9, processing=775, completed=11257, failed=1}
+RESULT label=peak-pool-8 seconds=90.47 arrivals=1545 submitted=1545 errors=0 starts_per_second=104.90 success_per_second=100.10 failed_attempts=452 peak_asr=828 worker_active_max=4 worker_pending_max=0 api_pending_max=0 pending_samples=0/903 warm={total=3000, queued=6, processing=793, completed=2201, failed=0} end={total=12042, queued=9, processing=775, completed=11257, failed=1}
+LATENCY metric=peak-pool-8 worker_acquire n=49899 mean_ms=0.0033 p95_ms=0.0000 p99_ms=0.0000 max_ms=21.0000
+LATENCY metric=peak-pool-8 api_acquire n=8279 mean_ms=0.0033 p95_ms=0.0000 p99_ms=0.0000 max_ms=2.0000
+LATENCY metric=peak-pool-8 submission n=1159 mean_ms=2.1112 p95_ms=4.8312 p99_ms=8.4233 max_ms=52.9674
+TIMEOUTS label=peak-pool-8 worker=0 api=0
+DRAIN label=peak-pool-8 db={total=12042, queued=0, processing=0, completed=12040, failed=2}
+14:32:17.728 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-4 - Shutdown initiated...
+14:32:17.732 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-4 - Shutdown completed.
+14:32:17.733 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-3 - Shutdown initiated...
+14:32:17.735 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-3 - Shutdown completed.
+14:32:17.736 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-5 - Starting...
+14:32:17.741 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-5 - Added connection org.postgresql.jdbc.PgConnection@5aabbb29
+14:32:17.741 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-5 - Start completed.
+14:32:17.741 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-6 - Starting...
+14:32:17.743 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-6 - Added connection org.postgresql.jdbc.PgConnection@6bc248ed
+14:32:17.743 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-6 - Start completed.
+14:32:17.753 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=bench_pool_8962284be6b04eb9a4fe1d78a12ad36d (PostgreSQL 16.9)
+14:32:17.757 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "bench_pool_8962284be6b04eb9a4fe1d78a12ad36d"."flyway_schema_history" does not exist yet
+14:32:17.757 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.001s)
+14:32:17.759 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "bench_pool_8962284be6b04eb9a4fe1d78a12ad36d"."flyway_schema_history" ...
+14:32:17.766 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "bench_pool_8962284be6b04eb9a4fe1d78a12ad36d": << Empty Schema >>
+14:32:17.768 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_8962284be6b04eb9a4fe1d78a12ad36d" to version "1 - jobs"
+14:32:17.776 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_8962284be6b04eb9a4fe1d78a12ad36d" to version "2 - configurable capacity"
+14:32:17.778 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "bench_pool_8962284be6b04eb9a4fe1d78a12ad36d" to version "3 - job dispatch hash"
+14:32:17.782 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 3 migrations to schema "bench_pool_8962284be6b04eb9a4fe1d78a12ad36d", now at version v3 (execution time 00:00.007s)
+START label=peak-pool-16 pool=16 quota=1000 jobs_per_second=12.821 duration=120 warmup=30
+PROGRESS label=peak-pool-16 elapsed=15 active_asr=789 submitted=194 db={total=1506, queued=5, processing=789, completed=712, failed=0}
+PROGRESS label=peak-pool-16 elapsed=30 active_asr=793 submitted=387 db={total=3006, queued=4, processing=793, completed=2209, failed=0}
+PROGRESS label=peak-pool-16 elapsed=45 active_asr=802 submitted=581 db={total=4530, queued=4, processing=802, completed=3724, failed=0}
+PROGRESS label=peak-pool-16 elapsed=60 active_asr=799 submitted=775 db={total=6036, queued=1, processing=799, completed=5236, failed=0}
+PROGRESS label=peak-pool-16 elapsed=75 active_asr=756 submitted=969 db={total=7542, queued=10, processing=756, completed=6776, failed=0}
+PROGRESS label=peak-pool-16 elapsed=90 active_asr=812 submitted=1162 db={total=9060, queued=2, processing=812, completed=8245, failed=1}
+PROGRESS label=peak-pool-16 elapsed=105 active_asr=775 submitted=1355 db={total=10560, queued=6, processing=775, completed=9778, failed=1}
+PROGRESS label=peak-pool-16 elapsed=120 active_asr=766 submitted=1548 db={total=12060, queued=2, processing=766, completed=11291, failed=1}
+RESULT label=peak-pool-16 seconds=90.76 arrivals=1549 submitted=1549 errors=0 starts_per_second=104.75 success_per_second=100.10 failed_attempts=452 peak_asr=830 worker_active_max=13 worker_pending_max=0 api_pending_max=0 pending_samples=0/906 warm={total=3006, queued=4, processing=793, completed=2209, failed=0} end={total=12066, queued=8, processing=765, completed=11292, failed=1}
+LATENCY metric=peak-pool-16 worker_acquire n=49909 mean_ms=0.0215 p95_ms=0.0000 p99_ms=0.0000 max_ms=39.0000
+LATENCY metric=peak-pool-16 api_acquire n=8291 mean_ms=0.0754 p95_ms=0.0000 p99_ms=1.0000 max_ms=41.0000
+LATENCY metric=peak-pool-16 submission n=1161 mean_ms=3.3128 p95_ms=6.7223 p99_ms=38.0450 max_ms=130.3349
+TIMEOUTS label=peak-pool-16 worker=0 api=0
+DRAIN label=peak-pool-16 db={total=12066, queued=0, processing=0, completed=12065, failed=1}
+14:34:44.982 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-6 - Shutdown initiated...
+14:34:44.988 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-6 - Shutdown completed.
+14:34:44.988 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-5 - Shutdown initiated...
+14:34:44.992 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-5 - Shutdown completed.

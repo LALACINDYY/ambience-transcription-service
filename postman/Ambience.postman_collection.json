@@ -1,0 +1,1036 @@
+{
+  "info": {
+    "_postman_id": "717f3fe5-0dd4-4000-bb9c-2b88d7e765a1",
+    "name": "Ambience \u00b7 Local API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local asynchronous transcription acceptance tests. Run folders in order. Each submission generates unique audio paths, saves jobId and polls until terminal. Uses synthetic data and Mock ASR; no token is required."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "workerUrl",
+      "value": "http://127.0.0.1:8081",
+      "type": "string"
+    },
+    {
+      "key": "asrUrl",
+      "value": "http://127.0.0.1:8090",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Health Checks",
+      "description": "",
+      "item": [
+        {
+          "name": "API health",
+          "id": "2c5c16cc-eebb-48b7-83a5-59ba883debee",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"API UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Worker health",
+          "id": "fe40e39f-f120-4f42-ac95-0fc5ad8430bd",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{workerUrl}}/actuator/health",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Worker UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Worker capacity",
+          "id": "afa2ba5a-077f-4de6-90f8-7e2b9214d862",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{workerUrl}}/internal/capacity",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Fleet occupancy stays within 100\",()=>pm.expect(r.globalOccupied).to.be.within(0,100));",
+                  "pm.test(\"Local quota is valid\",()=>pm.expect(r.localQuota).to.be.within(1,100));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Submit and Aggregate",
+      "description": "",
+      "item": [
+        {
+          "name": "Submit \u00b7 success",
+          "id": "a5bf6d7f-6dd2-4e7e-8ef8-abc374d9b40f",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "Saves jobId automatically after submission. Mock ASR returns text derived from each input URI; it does not perform speech recognition.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{successUserId}}\",\n  \"audioChunkPaths\": [\n    \"s3://ambience-demo-audio/alex/visits/{{nonce}}/chunk-001.wav\",\n    \"s3://ambience-demo-audio/alex/visits/{{nonce}}/chunk-002.wav\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const nonce=pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"nonce\",nonce);",
+                  "pm.collectionVariables.set(\"successUserId\",\"alex\");",
+                  "pm.collectionVariables.unset(\"successJobId\");",
+                  "pm.collectionVariables.set(\"successPollCount\",0);",
+                  "pm.collectionVariables.set(\"successPaths\",JSON.stringify([\"s3://ambience-demo-audio/alex/visits/{{nonce}}/chunk-001.wav\", \"s3://ambience-demo-audio/alex/visits/{{nonce}}/chunk-002.wav\"].map(p=>pm.variables.replaceIn(p))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Numeric job ID returned\",()=>pm.expect(r.jobId).to.match(/^[1-9][0-9]*$/));",
+                  "pm.test(\"Polling location returned\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/transcript/\"+r.jobId));",
+                  "pm.collectionVariables.set(\"successJobId\",r.jobId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll until terminal \u00b7 success",
+          "id": "7e8de5e3-f117-45f3-9b5d-e966f0bfaa1d",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/{{successJobId}}",
+            "description": "Send Submit in this folder first. Collection Runner polls every second, up to 60 checks. Manual Send performs one check only. Terminal assertions verify status, attempt counts, ordered transcript and completion time."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Correct job\",()=>pm.expect(r.jobId).to.eql(pm.collectionVariables.get(\"successJobId\")));",
+                  "pm.test(\"Known lifecycle status\",()=>pm.expect(r.jobStatus).to.be.oneOf([\"pending\",\"processing\",\"completed\",\"failed\"]));",
+                  "const terminal=[\"completed\",\"failed\"].includes(r.jobStatus);",
+                  "if(terminal){",
+                  " pm.test(\"Expected terminal status\",()=>pm.expect(r.jobStatus).to.eql(\"completed\"));",
+                  " pm.test(\"Attempt budget and outcome\",()=>pm.expect(r.chunks.map(c=>c.attemptCount)).to.eql([1, 1]));",
+                  " pm.test(\"Completion timestamp present\",()=>pm.expect(r.completedTime).to.be.a(\"string\"));",
+                  " const paths=JSON.parse(pm.collectionVariables.get(\"successPaths\"));",
+                  " pm.test(\"Ordered chunk positions\",()=>pm.expect(r.chunks.map(c=>c.chunkIndex)).to.eql(paths.map((_,i)=>i)));",
+                  " pm.test(\"Audio-path status map\",()=>pm.expect(r.chunkStatuses).to.eql(Object.fromEntries(r.chunks.map(c=>[c.audioPath,c.status]))));",
+                  " const successful=paths.filter((_,i)=>r.chunks[i].status===\"completed\");",
+                  " pm.test(\"Ordered successful transcript\",()=>pm.expect(r.transcriptText).to.eql(successful.length?successful.map(p=>\"Transcript: \"+p).join(\"\\n\"):null));",
+                  "}else{",
+                  " const count=Number(pm.collectionVariables.get(\"successPollCount\")||0)+1;",
+                  " pm.collectionVariables.set(\"successPollCount\",count);",
+                  " pm.test(\"Completes within 60 polls\",()=>pm.expect(count).to.be.below(60));",
+                  " if(count<60){setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestId);}",
+                  " else pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 History and Filters",
+      "item": [
+        {
+          "name": "History \u00b7 current successful user",
+          "id": "2bcc1462-f04e-4a96-b136-6892eab6259e",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/search?userId={{successUserId}}&limit=50&offset=0",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Submitted job is searchable\",()=>pm.expect(r.map(x=>x.jobId)).to.include(pm.collectionVariables.get(\"successJobId\")));",
+                  "pm.test(\"User filter respected\",()=>r.forEach(x=>pm.expect(x.userId).to.eql(pm.collectionVariables.get(\"successUserId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "History \u00b7 completed filter",
+          "id": "2af9b51c-f0ef-4cb8-8392-6b08237d327e",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/search?userId={{successUserId}}&jobStatus=completed&limit=50&offset=0",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Completed job found\",()=>pm.expect(r.map(x=>x.jobId)).to.include(pm.collectionVariables.get(\"successJobId\")));",
+                  "pm.test(\"Status filter respected\",()=>r.forEach(x=>pm.expect(x.jobStatus).to.eql(\"completed\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "History \u00b7 all users paginated",
+          "id": "432a2474-b224-43af-9d68-c3c741470c65",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/search?limit=5&offset=0",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"At most five results\",()=>pm.expect(pm.response.json().length).to.be.at.most(5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Missing Audio (404)",
+      "description": "",
+      "item": [
+        {
+          "name": "Submit \u00b7 missing",
+          "id": "2ec2ca5d-fbbc-4df2-97b6-9621e3c322cc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "Saves jobId automatically after submission. Mock ASR returns text derived from each input URI; it does not perform speech recognition.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{missingUserId}}\",\n  \"audioChunkPaths\": [\n    \"s3://ambience-demo-audio/sam/visits/{{nonce}}/fast/missing/chunk-001.wav\",\n    \"s3://ambience-demo-audio/sam/visits/{{nonce}}/fast/ok/chunk-001.wav\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const nonce=pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"nonce\",nonce);",
+                  "pm.collectionVariables.set(\"missingUserId\",\"sam\");",
+                  "pm.collectionVariables.unset(\"missingJobId\");",
+                  "pm.collectionVariables.set(\"missingPollCount\",0);",
+                  "pm.collectionVariables.set(\"missingPaths\",JSON.stringify([\"s3://ambience-demo-audio/sam/visits/{{nonce}}/fast/missing/chunk-001.wav\", \"s3://ambience-demo-audio/sam/visits/{{nonce}}/fast/ok/chunk-001.wav\"].map(p=>pm.variables.replaceIn(p))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Numeric job ID returned\",()=>pm.expect(r.jobId).to.match(/^[1-9][0-9]*$/));",
+                  "pm.test(\"Polling location returned\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/transcript/\"+r.jobId));",
+                  "pm.collectionVariables.set(\"missingJobId\",r.jobId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll until terminal \u00b7 missing",
+          "id": "b2f802a2-42bd-44ce-87f6-4de51674410e",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/{{missingJobId}}",
+            "description": "Send Submit in this folder first. Collection Runner polls every second, up to 60 checks. Manual Send performs one check only. Terminal assertions verify status, attempt counts, ordered transcript and completion time."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Correct job\",()=>pm.expect(r.jobId).to.eql(pm.collectionVariables.get(\"missingJobId\")));",
+                  "pm.test(\"Known lifecycle status\",()=>pm.expect(r.jobStatus).to.be.oneOf([\"pending\",\"processing\",\"completed\",\"failed\"]));",
+                  "const terminal=[\"completed\",\"failed\"].includes(r.jobStatus);",
+                  "if(terminal){",
+                  " pm.test(\"Expected terminal status\",()=>pm.expect(r.jobStatus).to.eql(\"failed\"));",
+                  " pm.test(\"Attempt budget and outcome\",()=>pm.expect(r.chunks.map(c=>c.attemptCount)).to.eql([1, 1]));",
+                  " pm.test(\"Completion timestamp present\",()=>pm.expect(r.completedTime).to.be.a(\"string\"));",
+                  " const paths=JSON.parse(pm.collectionVariables.get(\"missingPaths\"));",
+                  " pm.test(\"Ordered chunk positions\",()=>pm.expect(r.chunks.map(c=>c.chunkIndex)).to.eql(paths.map((_,i)=>i)));",
+                  " pm.test(\"Audio-path status map\",()=>pm.expect(r.chunkStatuses).to.eql(Object.fromEntries(r.chunks.map(c=>[c.audioPath,c.status]))));",
+                  " const successful=paths.filter((_,i)=>r.chunks[i].status===\"completed\");",
+                  " pm.test(\"Ordered successful transcript\",()=>pm.expect(r.transcriptText).to.eql(successful.length?successful.map(p=>\"Transcript: \"+p).join(\"\\n\"):null));",
+                  "}else{",
+                  " const count=Number(pm.collectionVariables.get(\"missingPollCount\")||0)+1;",
+                  " pm.collectionVariables.set(\"missingPollCount\",count);",
+                  " pm.test(\"Completes within 60 polls\",()=>pm.expect(count).to.be.below(60));",
+                  " if(count<60){setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestId);}",
+                  " else pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Retry and Recover (500)",
+      "description": "",
+      "item": [
+        {
+          "name": "Submit \u00b7 retry",
+          "id": "7ed06b3a-1d40-438a-8244-9f645183c0a5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "Saves jobId automatically after submission. Mock ASR returns text derived from each input URI; it does not perform speech recognition.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{retryUserId}}\",\n  \"audioChunkPaths\": [\n    \"s3://ambience-demo-audio/emma/visits/{{nonce}}/fast/retry/chunk-001.wav\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const nonce=pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"nonce\",nonce);",
+                  "pm.collectionVariables.set(\"retryUserId\",\"emma\");",
+                  "pm.collectionVariables.unset(\"retryJobId\");",
+                  "pm.collectionVariables.set(\"retryPollCount\",0);",
+                  "pm.collectionVariables.set(\"retryPaths\",JSON.stringify([\"s3://ambience-demo-audio/emma/visits/{{nonce}}/fast/retry/chunk-001.wav\"].map(p=>pm.variables.replaceIn(p))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Numeric job ID returned\",()=>pm.expect(r.jobId).to.match(/^[1-9][0-9]*$/));",
+                  "pm.test(\"Polling location returned\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/transcript/\"+r.jobId));",
+                  "pm.collectionVariables.set(\"retryJobId\",r.jobId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll until terminal \u00b7 retry",
+          "id": "cd35e024-40bc-40c8-9c5e-1906acc2f06f",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/{{retryJobId}}",
+            "description": "Send Submit in this folder first. Collection Runner polls every second, up to 60 checks. Manual Send performs one check only. Terminal assertions verify status, attempt counts, ordered transcript and completion time."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Correct job\",()=>pm.expect(r.jobId).to.eql(pm.collectionVariables.get(\"retryJobId\")));",
+                  "pm.test(\"Known lifecycle status\",()=>pm.expect(r.jobStatus).to.be.oneOf([\"pending\",\"processing\",\"completed\",\"failed\"]));",
+                  "const terminal=[\"completed\",\"failed\"].includes(r.jobStatus);",
+                  "if(terminal){",
+                  " pm.test(\"Expected terminal status\",()=>pm.expect(r.jobStatus).to.eql(\"completed\"));",
+                  " pm.test(\"Attempt budget and outcome\",()=>pm.expect(r.chunks.map(c=>c.attemptCount)).to.eql([3]));",
+                  " pm.test(\"Completion timestamp present\",()=>pm.expect(r.completedTime).to.be.a(\"string\"));",
+                  " const paths=JSON.parse(pm.collectionVariables.get(\"retryPaths\"));",
+                  " pm.test(\"Ordered chunk positions\",()=>pm.expect(r.chunks.map(c=>c.chunkIndex)).to.eql(paths.map((_,i)=>i)));",
+                  " pm.test(\"Audio-path status map\",()=>pm.expect(r.chunkStatuses).to.eql(Object.fromEntries(r.chunks.map(c=>[c.audioPath,c.status]))));",
+                  " const successful=paths.filter((_,i)=>r.chunks[i].status===\"completed\");",
+                  " pm.test(\"Ordered successful transcript\",()=>pm.expect(r.transcriptText).to.eql(successful.length?successful.map(p=>\"Transcript: \"+p).join(\"\\n\"):null));",
+                  "}else{",
+                  " const count=Number(pm.collectionVariables.get(\"retryPollCount\")||0)+1;",
+                  " pm.collectionVariables.set(\"retryPollCount\",count);",
+                  " pm.test(\"Completes within 60 polls\",()=>pm.expect(count).to.be.below(60));",
+                  " if(count<60){setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestId);}",
+                  " else pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Retry Exhaustion (500)",
+      "description": "",
+      "item": [
+        {
+          "name": "Submit \u00b7 failure",
+          "id": "e51f494b-5bcf-4587-bf87-5537e9b9f1ab",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "Saves jobId automatically after submission. Mock ASR returns text derived from each input URI; it does not perform speech recognition.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{failureUserId}}\",\n  \"audioChunkPaths\": [\n    \"s3://ambience-demo-audio/liam/visits/{{nonce}}/fast/fail/chunk-001.wav\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const nonce=pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"nonce\",nonce);",
+                  "pm.collectionVariables.set(\"failureUserId\",\"liam\");",
+                  "pm.collectionVariables.unset(\"failureJobId\");",
+                  "pm.collectionVariables.set(\"failurePollCount\",0);",
+                  "pm.collectionVariables.set(\"failurePaths\",JSON.stringify([\"s3://ambience-demo-audio/liam/visits/{{nonce}}/fast/fail/chunk-001.wav\"].map(p=>pm.variables.replaceIn(p))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Numeric job ID returned\",()=>pm.expect(r.jobId).to.match(/^[1-9][0-9]*$/));",
+                  "pm.test(\"Polling location returned\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/transcript/\"+r.jobId));",
+                  "pm.collectionVariables.set(\"failureJobId\",r.jobId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll until terminal \u00b7 failure",
+          "id": "3eb6da4d-2ada-41c2-97da-8620c75de2d2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/{{failureJobId}}",
+            "description": "Send Submit in this folder first. Collection Runner polls every second, up to 60 checks. Manual Send performs one check only. Terminal assertions verify status, attempt counts, ordered transcript and completion time."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Correct job\",()=>pm.expect(r.jobId).to.eql(pm.collectionVariables.get(\"failureJobId\")));",
+                  "pm.test(\"Known lifecycle status\",()=>pm.expect(r.jobStatus).to.be.oneOf([\"pending\",\"processing\",\"completed\",\"failed\"]));",
+                  "const terminal=[\"completed\",\"failed\"].includes(r.jobStatus);",
+                  "if(terminal){",
+                  " pm.test(\"Expected terminal status\",()=>pm.expect(r.jobStatus).to.eql(\"failed\"));",
+                  " pm.test(\"Attempt budget and outcome\",()=>pm.expect(r.chunks.map(c=>c.attemptCount)).to.eql([3]));",
+                  " pm.test(\"Completion timestamp present\",()=>pm.expect(r.completedTime).to.be.a(\"string\"));",
+                  " const paths=JSON.parse(pm.collectionVariables.get(\"failurePaths\"));",
+                  " pm.test(\"Ordered chunk positions\",()=>pm.expect(r.chunks.map(c=>c.chunkIndex)).to.eql(paths.map((_,i)=>i)));",
+                  " pm.test(\"Audio-path status map\",()=>pm.expect(r.chunkStatuses).to.eql(Object.fromEntries(r.chunks.map(c=>[c.audioPath,c.status]))));",
+                  " const successful=paths.filter((_,i)=>r.chunks[i].status===\"completed\");",
+                  " pm.test(\"Ordered successful transcript\",()=>pm.expect(r.transcriptText).to.eql(successful.length?successful.map(p=>\"Transcript: \"+p).join(\"\\n\"):null));",
+                  "}else{",
+                  " const count=Number(pm.collectionVariables.get(\"failurePollCount\")||0)+1;",
+                  " pm.collectionVariables.set(\"failurePollCount\",count);",
+                  " pm.test(\"Completes within 60 polls\",()=>pm.expect(count).to.be.below(60));",
+                  " if(count<60){setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestId);}",
+                  " else pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Throttling Recovery (429)",
+      "description": "",
+      "item": [
+        {
+          "name": "Submit \u00b7 throttle",
+          "id": "79667a7a-27f9-4524-8eb5-b9c5009bad99",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "Saves jobId automatically after submission. Mock ASR returns text derived from each input URI; it does not perform speech recognition.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{throttleUserId}}\",\n  \"audioChunkPaths\": [\n    \"s3://ambience-demo-audio/ava/visits/{{nonce}}/fast/throttle/chunk-001.wav\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const nonce=pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"nonce\",nonce);",
+                  "pm.collectionVariables.set(\"throttleUserId\",\"ava\");",
+                  "pm.collectionVariables.unset(\"throttleJobId\");",
+                  "pm.collectionVariables.set(\"throttlePollCount\",0);",
+                  "pm.collectionVariables.set(\"throttlePaths\",JSON.stringify([\"s3://ambience-demo-audio/ava/visits/{{nonce}}/fast/throttle/chunk-001.wav\"].map(p=>pm.variables.replaceIn(p))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Numeric job ID returned\",()=>pm.expect(r.jobId).to.match(/^[1-9][0-9]*$/));",
+                  "pm.test(\"Polling location returned\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/transcript/\"+r.jobId));",
+                  "pm.collectionVariables.set(\"throttleJobId\",r.jobId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll until terminal \u00b7 throttle",
+          "id": "5e71b113-87f5-4f50-a8f7-ea3f438c1fc8",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/{{throttleJobId}}",
+            "description": "Send Submit in this folder first. Collection Runner polls every second, up to 60 checks. Manual Send performs one check only. Terminal assertions verify status, attempt counts, ordered transcript and completion time."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Correct job\",()=>pm.expect(r.jobId).to.eql(pm.collectionVariables.get(\"throttleJobId\")));",
+                  "pm.test(\"Known lifecycle status\",()=>pm.expect(r.jobStatus).to.be.oneOf([\"pending\",\"processing\",\"completed\",\"failed\"]));",
+                  "const terminal=[\"completed\",\"failed\"].includes(r.jobStatus);",
+                  "if(terminal){",
+                  " pm.test(\"Expected terminal status\",()=>pm.expect(r.jobStatus).to.eql(\"completed\"));",
+                  " pm.test(\"Attempt budget and outcome\",()=>pm.expect(r.chunks.map(c=>c.attemptCount)).to.eql([2]));",
+                  " pm.test(\"Completion timestamp present\",()=>pm.expect(r.completedTime).to.be.a(\"string\"));",
+                  " const paths=JSON.parse(pm.collectionVariables.get(\"throttlePaths\"));",
+                  " pm.test(\"Ordered chunk positions\",()=>pm.expect(r.chunks.map(c=>c.chunkIndex)).to.eql(paths.map((_,i)=>i)));",
+                  " pm.test(\"Audio-path status map\",()=>pm.expect(r.chunkStatuses).to.eql(Object.fromEntries(r.chunks.map(c=>[c.audioPath,c.status]))));",
+                  " const successful=paths.filter((_,i)=>r.chunks[i].status===\"completed\");",
+                  " pm.test(\"Ordered successful transcript\",()=>pm.expect(r.transcriptText).to.eql(successful.length?successful.map(p=>\"Transcript: \"+p).join(\"\\n\"):null));",
+                  "}else{",
+                  " const count=Number(pm.collectionVariables.get(\"throttlePollCount\")||0)+1;",
+                  " pm.collectionVariables.set(\"throttlePollCount\",count);",
+                  " pm.test(\"Completes within 60 polls\",()=>pm.expect(count).to.be.below(60));",
+                  " if(count<60){setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestId);}",
+                  " else pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Connection Failure Recovery",
+      "description": "",
+      "item": [
+        {
+          "name": "Submit \u00b7 disconnect",
+          "id": "03c3160a-0018-46a4-adcf-5fa8d97b9e5e",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "Saves jobId automatically after submission. Mock ASR returns text derived from each input URI; it does not perform speech recognition.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{disconnectUserId}}\",\n  \"audioChunkPaths\": [\n    \"s3://ambience-demo-audio/noah/visits/{{nonce}}/fast/disconnect/chunk-001.wav\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const nonce=pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"nonce\",nonce);",
+                  "pm.collectionVariables.set(\"disconnectUserId\",\"noah\");",
+                  "pm.collectionVariables.unset(\"disconnectJobId\");",
+                  "pm.collectionVariables.set(\"disconnectPollCount\",0);",
+                  "pm.collectionVariables.set(\"disconnectPaths\",JSON.stringify([\"s3://ambience-demo-audio/noah/visits/{{nonce}}/fast/disconnect/chunk-001.wav\"].map(p=>pm.variables.replaceIn(p))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Numeric job ID returned\",()=>pm.expect(r.jobId).to.match(/^[1-9][0-9]*$/));",
+                  "pm.test(\"Polling location returned\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/transcript/\"+r.jobId));",
+                  "pm.collectionVariables.set(\"disconnectJobId\",r.jobId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll until terminal \u00b7 disconnect",
+          "id": "0e6602b9-9001-453a-971d-a4dec06a86ed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/{{disconnectJobId}}",
+            "description": "Send Submit in this folder first. Collection Runner polls every second, up to 60 checks. Manual Send performs one check only. Terminal assertions verify status, attempt counts, ordered transcript and completion time."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Correct job\",()=>pm.expect(r.jobId).to.eql(pm.collectionVariables.get(\"disconnectJobId\")));",
+                  "pm.test(\"Known lifecycle status\",()=>pm.expect(r.jobStatus).to.be.oneOf([\"pending\",\"processing\",\"completed\",\"failed\"]));",
+                  "const terminal=[\"completed\",\"failed\"].includes(r.jobStatus);",
+                  "if(terminal){",
+                  " pm.test(\"Expected terminal status\",()=>pm.expect(r.jobStatus).to.eql(\"failed\"));",
+                  " pm.test(\"Attempt budget and outcome\",()=>pm.expect(r.chunks.map(c=>c.attemptCount)).to.eql([3]));",
+                  " pm.test(\"Completion timestamp present\",()=>pm.expect(r.completedTime).to.be.a(\"string\"));",
+                  " const paths=JSON.parse(pm.collectionVariables.get(\"disconnectPaths\"));",
+                  " pm.test(\"Ordered chunk positions\",()=>pm.expect(r.chunks.map(c=>c.chunkIndex)).to.eql(paths.map((_,i)=>i)));",
+                  " pm.test(\"Audio-path status map\",()=>pm.expect(r.chunkStatuses).to.eql(Object.fromEntries(r.chunks.map(c=>[c.audioPath,c.status]))));",
+                  " const successful=paths.filter((_,i)=>r.chunks[i].status===\"completed\");",
+                  " pm.test(\"Ordered successful transcript\",()=>pm.expect(r.transcriptText).to.eql(successful.length?successful.map(p=>\"Transcript: \"+p).join(\"\\n\"):null));",
+                  "}else{",
+                  " const count=Number(pm.collectionVariables.get(\"disconnectPollCount\")||0)+1;",
+                  " pm.collectionVariables.set(\"disconnectPollCount\",count);",
+                  " pm.test(\"Completes within 60 polls\",()=>pm.expect(count).to.be.below(60));",
+                  " if(count<60){setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestId);}",
+                  " else pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Request Validation",
+      "description": "",
+      "item": [
+        {
+          "name": "Blank user",
+          "id": "aea4eb89-1212-44cc-850a-270148214870",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"\",\n  \"audioChunkPaths\": [\n    \"s3://ambience-demo-audio/alex/visit-001/chunk-001.wav\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty chunks",
+          "id": "a7b40c5f-31e8-4e9a-95af-ede5c87846a5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"postman\",\n  \"audioChunkPaths\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Blank chunk",
+          "id": "af7eef5e-9648-4b7d-9fd2-d0de623e99c1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"postman\",\n  \"audioChunkPaths\": [\n    \"\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing chunks",
+          "id": "1c6f7365-1f78-47f3-9dc5-239989c7a80b",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transcribe",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown job \u00b7 404",
+          "id": "e2bae5c2-4185-49c4-b847-2dcded132a10",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/9223372036854775807",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid job ID \u00b7 400",
+          "id": "c4245083-9e5e-402d-961a-6204c5fb698d",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/not-a-number",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid status filter \u00b7 400",
+          "id": "7004da03-9dba-43fd-9a94-12c3ffbdc633",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/search?jobStatus=invalid",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid page size \u00b7 400",
+          "id": "17f7c8c9-48d5-467b-8fc8-c85fa5ca0160",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/transcript/search?limit=201",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Mock ASR Diagnostics",
+      "description": "",
+      "item": [
+        {
+          "name": "Mock provider stats",
+          "id": "a1fffd38-54ce-4ecb-8922-a4d4b644aa74",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{asrUrl}}/stats",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Provider concurrency <=100\",()=>pm.expect(r.peak).to.be.at.most(100));",
+                  "pm.test(\"Request attempt map available\",()=>pm.expect(r.attempts).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+Latest verification: 2026-12-01 (America/Los_Angeles)
+Java command: ./scripts/test.sh all
+Result: PASS
+
+local.ambience.TranscriptionControllerTest: 21 cases, 0 failures, 0 errors, 0 skipped
+local.ambience.ApplicationSettingsTest: 12 cases, 0 failures, 0 errors, 0 skipped
+local.ambience.TranscriptionDaoTest: 12 cases, 0 failures, 0 errors, 0 skipped
+local.ambience.AsrClientTest: 12 cases, 0 failures, 0 errors, 0 skipped
+local.ambience.DispatcherTest: 15 cases, 0 failures, 0 errors, 0 skipped
+local.ambience.WorkerIntegrationTest: 1 cases, 0 failures, 0 errors, 0 skipped
+local.ambience.WorkerRecoveryTest: 1 cases, 0 failures, 0 errors, 0 skipped
+
+Java total: 74 passed.
+
+JaCoCo (module JVM tests only):
+backend: BRANCH: 33/38 = 86.8%, LINE: 40/43 = 93.0%
+common: BRANCH: 71/102 = 69.6%, LINE: 116/120 = 96.7%
+worker: BRANCH: 65/78 = 83.3%, LINE: 231/265 = 87.2%
+
+http-results.json
+{
+  "validation": "passed",
+  "ordered_parallel_seconds": 9.41,
+  "retry": "passed",
+  "terminal404": "passed",
+  "exhausted500": "passed",
+  "throttle429": "passed",
+  "disconnect": "passed",
+  "history_filters": "passed",
+  "pagination_boundaries": "passed",
+  "no_hidden_http_retries": "passed",
+  "provider_peak_concurrency": 100,
+  "burst_chunks": 120,
+  "result": "PASS"
+}
+
+recovery-results.json
+{
+  "result": "PASS",
+  "workers": 2,
+  "quota_per_worker": 50,
+  "crash": "SIGKILL during active requests",
+  "retained_old_slots": "count=100",
+  "safe_mock_reclamation": "automatic local-process recovery",
+  "chunks": 120,
+  "recovered_chunks": 100,
+  "provider_peak_concurrency": 100,
+  "elapsed_seconds": 40.52
+}
+
+Postman/Newman: 198 assertions; 0 failures.
+Raw report: postman/newman-results.json; console: postman/newman-output.txt.
+
+Final-build HTTP load: 160 jobs/scenario at 1.282 jobs/s; 100 slots; pool 8.
+load-happy: {"6": {"jobs": 144, "p50": 9.901752708, "p95": 11.152102958, "p99": 11.18492870899999, "over_20_seconds": 0, "max_queue_seconds": 0.8269999027252197, "failed": 0}, "24": {"jobs": 16, "p50": 10.210368917000011, "p95": 11.200686082999994, "p99": 11.200686082999994, "over_20_seconds": 0, "max_queue_seconds": 0.8940000534057617, "failed": 0}}
+load-transient: {"6": {"jobs": 144, "p50": 10.152424374999981, "p95": 18.264389542000032, "p99": 20.286979041999984, "over_20_seconds": 2, "max_queue_seconds": 0.815000057220459, "failed": 0}, "24": {"jobs": 16, "p50": 15.739076000000011, "p95": 26.946839874999995, "p99": 26.946839874999995, "over_20_seconds": 2, "max_queue_seconds": 0.8329999446868896, "failed": 0}}
+Peak ASR concurrency: 99
+Raw per-job report: latency-results.json.
+Happy path: all 160 jobs <20s. Fault run: 4/160 jobs >=20s; all jobs completed.
+
+Scope: local M3 host, not CPU/memory-constrained deployment certification.
+Crash recovery is automatic for registered processes in the same host/PID namespace.
+Remote cancellation remains an explicit exercise assumption, not a proven HTTP guarantee.
+Historical 10k-DAU simulation used 1,000 slots; the live quota remains 100.
+
+Official unmodified ASR integration:
+{
+  "result": "PASS",
+  "official_commit": "33528876365e6cdd0119f6de5381dfc699191d57",
+  "happy_seconds": 8.1509395,
+  "attempts": [
+    1,
+    1
+  ],
+  "ordered_plain_transcript": true,
+  "missing_404": true,
+  "permanent_500_exhausted": true
+}

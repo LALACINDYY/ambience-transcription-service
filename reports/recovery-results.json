@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "workers": 2,
+  "quota_per_worker": 50,
+  "crash": "SIGKILL during active requests",
+  "retained_old_slots": "count=100",
+  "safe_mock_reclamation": "automatic slot-expiry sweep",
+  "chunks": 120,
+  "recovered_chunks": 100,
+  "provider_peak_concurrency": 100,
+  "elapsed_seconds": 46.28
+}
